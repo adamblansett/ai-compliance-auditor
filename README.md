@@ -98,3 +98,13 @@ docker compose up --build
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+---
+
+## Production Deployment & Custom Engineering
+
+Need this platform deployed privately in your VPC, integrated with internal systems, or reviewed for production readiness?
+
+- **Architecture Case Study:** [https://adamblansett.com/portfolio/ai-compliance-auditor/](https://adamblansett.com/portfolio/ai-compliance-auditor/)
+- **Related Solution / Service:** [HIPAA-Ready Self-Hosted AI Solutions](https://adamblansett.com/solutions/hipaa-self-hosted-ai/)
+- **Next Steps:** [Book a free 30-minute call](https://adamblansett.com/book/) or start with a fixed-scope [48-Hour Codebase Audit ($2,500)](https://adamblansett.com/services/#codebase-audit). Size your private GPU stack with the [LLM GPU & VRAM Calculator](https://adamblansett.com/tools/llm-gpu-calculator/).
