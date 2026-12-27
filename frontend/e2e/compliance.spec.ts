@@ -475,7 +475,7 @@ test.describe('AI Compliance & Regulatory Auditor E2E', () => {
     await page.getByRole('button', { name: 'Run Compliance Scan' }).click();
 
     await expect(page.getByRole('status')).toContainText("Scan 'staging-api-env' completed");
-    await expect(page.getByText('CFG-001')).toBeVisible();
+    await expect(page.getByText('CFG-001', { exact: true })).toBeVisible();
     await expect(page.getByText('Debug mode enabled in deployment configuration')).toBeVisible();
   });
 
@@ -486,7 +486,7 @@ test.describe('AI Compliance & Regulatory Auditor E2E', () => {
     await page.goto('/');
 
     await page.getByRole('button', { name: 'Privacy & DSARs' }).click();
-    await expect(page.getByText('DSAR-2026-001')).toBeVisible();
+    await expect(page.getByText('DSAR-2026-001', { exact: true })).toBeVisible();
     await expect(page.getByText('Blocked by Legal Hold(s): LH-2026-001')).toBeVisible();
 
     await page.getByRole('button', { name: 'Prepare Fulfillment' }).click();
@@ -498,7 +498,8 @@ test.describe('AI Compliance & Regulatory Auditor E2E', () => {
     await page.getByPlaceholder('Subject Email').fill('jordan.lee@example.com');
     await page.getByRole('button', { name: 'Log DSAR' }).click();
 
-    await expect(page.getByText('DSAR-2026-002')).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('Created DSAR-2026-002');
+    await expect(page.getByText('DSAR-2026-002', { exact: true })).toBeVisible();
     await expect(page.getByText(/jordan\.lee@example\.com/)).toBeVisible();
   });
 
