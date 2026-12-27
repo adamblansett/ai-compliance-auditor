@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     app_name: str = "AI Compliance & Regulatory Auditor"
     app_slug: str = "ai-compliance-auditor"
+    app_version: str = "1.1.0"
     api_v1_prefix: str = "/api/v1"
     log_level: str = "INFO"
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
@@ -39,6 +40,10 @@ class Settings(BaseSettings):
 
     auth_secret_key: str = _DEFAULT_DEV_SECRET
     bundle_signing_key: str = ""
+    workforce_handoff_signing_secret: str = ""
+    data_governance_handoff_url: str = ""
+    allow_private_handoff_targets: bool = False
+    handoff_replay_window_seconds: int = 300
     auth_require_token: bool = False
     enforce_separation_of_duties: bool = False
     dsar_default_sla_days: int = 30
@@ -62,6 +67,10 @@ class Settings(BaseSettings):
     @property
     def effective_signing_key(self) -> str:
         return self.bundle_signing_key.strip() or self.auth_secret_key
+
+    @property
+    def effective_workforce_signing_secret(self) -> str:
+        return self.workforce_handoff_signing_secret.strip() or self.effective_signing_key
 
 
 @lru_cache(maxsize=1)

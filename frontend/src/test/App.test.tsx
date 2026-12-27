@@ -20,7 +20,7 @@ function createApiMock(options: { populated?: boolean } = {}) {
         status: 'ok',
         service: 'ai-compliance-auditor',
         app_name: 'AI Compliance & Regulatory Auditor',
-        version: '0.1.0',
+        version: '1.1.0',
         environment: 'test',
         llm_provider: 'mock',
         database: 'ok',
