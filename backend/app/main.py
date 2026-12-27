@@ -2,15 +2,23 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.router import api_v1_router
 from app.core.auth import Actor
 from app.core.config import Settings, get_settings, validate_production_security
+from app.core.metrics import (
+    PROMETHEUS_CONTENT_TYPE,
+    ComplianceMetrics,
+    render_prometheus_metrics,
+)
 from app.core.middleware import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.core.telemetry import TelemetryMiddleware
-from app.db.session import build_engine, build_session_factory, ensure_db_initialized
+from app.db.session import build_engine, build_session_factory, ensure_db_initialized, get_db
+from app.handoffs.data_governance_dsar import DsarHandoffLedger
 from app.llm.router import LLMRouter
 from app.seed.demo_data import seed_demo_dataset
 
@@ -48,11 +56,11 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
 
     application = FastAPI(
         title=cfg.app_name,
-        version="0.1.0",
+        version=cfg.app_version,
         description=(
             "Open-source, self-hosted AI compliance and regulatory auditor for SOC 2, "
-            "HIPAA, and GDPR data governance checks, policy scanning, and audit trail "
-            "compilation."
+            "HIPAA, and GDPR data governance checks, policy scanning, signed Phase 3 DSAR "
+            "handoffs, and audit trail compilation."
         ),
         lifespan=_lifespan,
     )
@@ -62,6 +70,21 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     application.state.db_init_lock = asyncio.Lock()
     application.state.db_initialized = False
     application.state.llm_router = LLMRouter(cfg)
+    application.state.metrics = ComplianceMetrics()
+    application.state.dsar_handoff_ledger = DsarHandoffLedger()
+
+    @application.get("/metrics", include_in_schema=False)
+    async def prometheus_metrics(
+        request: Request,
+        db: AsyncSession = Depends(get_db),
+    ) -> PlainTextResponse:
+        """Expose Prometheus text exposition metrics for DSAR handoffs and audit-chain health."""
+        body = await render_prometheus_metrics(
+            db,
+            settings=request.app.state.settings,
+            metrics=request.app.state.metrics,
+        )
+        return PlainTextResponse(content=body, media_type=PROMETHEUS_CONTENT_TYPE)
 
     application.add_middleware(
         CORSMiddleware,

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-workforce-platform.dev/contracts/compliance_dsar_triggered.v1.json",
+  "title": "Compliance DSAR Triggered Event (v1)",
+  "description": "Signed inter-agent handoff contract from ai-compliance-auditor to ai-data-governance for DSAR fulfillment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_type",
+    "delivery_id",
+    "correlation_id",
+    "source_agent",
+    "target_agent",
+    "occurred_at",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "event_type": {
+      "const": "compliance.dsar.triggered.v1"
+    },
+    "delivery_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 128
+    },
+    "source_agent": {
+      "const": "ai-compliance-auditor"
+    },
+    "target_agent": {
+      "const": "ai-data-governance"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approver_id", "approver_role", "approved_at", "ticket_id"],
+      "properties": {
+        "approver_id": { "type": "string", "minLength": 2 },
+        "approver_role": { "type": "string", "minLength": 2 },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "ticket_id": { "type": "string", "minLength": 3 },
+        "rationale": { "type": "string" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dsar_id",
+        "subject_id_hash",
+        "jurisdiction",
+        "request_type",
+        "initiator_id",
+        "sla_due_at",
+        "target_datastores",
+        "identity_verified"
+      ],
+      "properties": {
+        "dsar_id": { "type": "string", "pattern": "^DSAR-[0-9]{4,10}$" },
+        "subject_id_hash": { "type": "string", "minLength": 16 },
+        "jurisdiction": { "type": "string", "enum": ["GDPR", "CCPA", "CPRA", "UK-GDPR"] },
+        "request_type": { "type": "string", "enum": ["access", "portability", "rectification", "erasure"] },
+        "initiator_id": { "type": "string", "minLength": 2 },
+        "sla_due_at": { "type": "string", "format": "date-time" },
+        "identity_verified": { "type": "boolean" },
+        "legal_hold": { "type": "boolean" },
+        "target_datastores": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 2 }
+        }
+      }
+    }
+  }
+}
