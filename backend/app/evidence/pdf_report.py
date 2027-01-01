@@ -90,6 +90,20 @@ def render_bundle_attestation_pdf(bundle: EvidenceBundle) -> bytes:
             (f"... ({omitted} additional items omitted from PDF; see manifest.json)", False)
         )
 
+    raw_lines.extend(
+        [
+            ("", False),
+            ("DISCLAIMER", True),
+            (
+                "AI-assisted compliance aid only. Not legal, financial, or regulatory advice, "
+                "nor formal audit certification. AI can make mistakes; verify all findings "
+                "and attestations independently with qualified counsel or accredited auditors. "
+                "Provided \"as is\" under the MIT License with no warranty or liability.",
+                False,
+            ),
+        ]
+    )
+
     lines = _wrap_lines(raw_lines, width=86)
     lines_per_page = 48
     pages = [lines[i : i + lines_per_page] for i in range(0, len(lines), lines_per_page)] or [[]]
